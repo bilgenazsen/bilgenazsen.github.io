@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilgenaz Şen – Game Designer Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Inter',sans-serif;background:#05050a;color:#e0e0e0;line-height:1.6;overflow-x:hidden}
+::selection{background:#00d4ff33;color:#fff}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#05050a}
+::-webkit-scrollbar-thumb{background:#00d4ff33;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#00d4ff88}
+
+/* canvas particles */
+#particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:.8rem 2rem;background:#05050ae0;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff08;display:flex;justify-content:space-between;align-items:center;transition:.3s}
+nav.scrolled{background:#05050af5;border-bottom-color:#00d4ff15}
+.nav-links{display:flex;gap:.25rem;list-style:none;align-items:center;flex-wrap:wrap}
+.nav-links a{text-decoration:none;color:#777;font-size:.8rem;font-weight:500;transition:.25s;letter-spacing:.3px;padding:.4rem .85rem;border-radius:6px;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:2px;left:50%;width:0;height:2px;background:linear-gradient(90deg,#00d4ff,#7b61ff);transition:.3s;border-radius:2px;transform:translateX(-50%)}
+.nav-links a:hover{color:#00d4ff;background:#00d4ff0a}
+.nav-links a.active{color:#00d4ff;background:#00d4ff0f}
+.nav-links a.active::after{width:60%}
+.lang-btn{background:transparent;border:1px solid #ffffff18;color:#999;padding:.3rem .75rem;border-radius:6px;cursor:pointer;font-size:.75rem;font-family:'Inter',sans-serif;transition:.25s;font-weight:600;letter-spacing:.5px}
+.lang-btn:hover{background:#00d4ff12;border-color:#00d4ff44;color:#00d4ff}
+.mobile-menu-btn{display:none;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;padding:.25rem}
+
+/* sections */
+section{position:relative;z-index:1;padding:6rem 2rem;max-width:1200px;margin:0 auto}
+@media(max-width:768px){section{padding:4rem 1.25rem}}
+
+/* section headers */
+.section-label{display:inline-flex;align-items:center;gap:.4rem;border:1px solid #00d4ff1a;background:#00d4ff06;color:#00d4ff99;font-size:.75rem;padding:.3rem 1rem;border-radius:100px;font-weight:500;letter-spacing:.5px;margin-bottom:.75rem;text-transform:uppercase}
+.section-title{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;letter-spacing:-1px;margin-bottom:.5rem;line-height:1.2}
+.section-sub{color:#888;font-size:.95rem;margin-bottom:3rem;max-width:500px}
+
+/* hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:7rem 2rem 5rem;max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.hero h1{font-size:clamp(3rem,6vw,5.5rem);font-weight:900;letter-spacing:-2px;line-height:1.05;margin-bottom:1.2rem}
+.hero h1 .gradient{background:linear-gradient(135deg,#00d4ff 0%,#7b61ff 40%,#ff6b9d 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 200%;animation:gradientShift 4s ease infinite}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero .sub{font-size:clamp(1rem,1.5vw,1.2rem);color:#ccc;max-width:520px;font-weight:300;line-height:1.7;margin-bottom:2rem}
+.hero-meta{display:flex;flex-wrap:wrap;gap:1.2rem 2rem;margin-bottom:2.5rem}
+.hero-meta a{color:#666;text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:.5rem;transition:.2s}
+.hero-meta a:hover{color:#00d4ff}
+.hero-btns{display:flex;gap:.85rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.8rem;border-radius:10px;text-decoration:none;font-weight:600;font-size:.88rem;transition:.3s;cursor:pointer;border:none;font-family:'Inter',sans-serif}
+.btn-primary{background:linear-gradient(135deg,#00d4ff,#7b61ff);color:#fff;position:relative;overflow:hidden}
+.btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#7b61ff,#ff6b9d);opacity:0;transition:.4s}
+.btn-primary:hover::after{opacity:1}
+.btn-primary span{position:relative;z-index:1}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px #00d4ff22}
+.btn-outline{background:transparent;border:1px solid #ffffff18;color:#aaa;position:relative;overflow:hidden}
+.btn-outline::before{content:'';position:absolute;inset:0;background:#ffffff06;opacity:0;transition:.3s}
+.btn-outline:hover::before{opacity:1}
+.btn-outline:hover{border-color:#ffffff33;transform:translateY(-2px)}
+
+/* hero right - tree canvas */
+.tree-container{position:relative;width:100%;height:550px;border-radius:20px;background:radial-gradient(ellipse at center,#0a0a1a 0%,#05050a 100%);border:1px solid #ffffff08;overflow:hidden}
+#tree-canvas{width:100%;height:100%}
+
+/* stats row – flip cards */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:3.5rem}
+.flip-card{background:transparent;border-radius:14px;perspective:800px;height:120px}
+.flip-card-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.22,1,.36,1);transform-style:preserve-3d}
+.flip-card:hover .flip-card-inner{transform:rotateY(180deg)}
+.flip-card-front,.flip-card-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.25rem}
+.flip-card-front{background:#0b0b16;border:1px solid #ffffff0a}
+.flip-card-back{background:#0b0b16;border:1px solid #00d4ff22;transform:rotateY(180deg)}
+.flip-card-back p{color:#ccc;font-size:.78rem;line-height:1.6;text-align:center;max-width:180px}
+.flip-card .num{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#00d4ff,#7b61ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.flip-card .lbl{font-size:.78rem;color:#888;margin-top:.25rem;font-weight:500}
+
+/* about */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.about-text p{color:#ddd;margin-bottom:1rem;font-size:.92rem;line-height:1.8}
+.about-highlights{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.highlight-item{display:flex;align-items:center;gap:.75rem;background:#0b0b16;border-radius:10px;padding:.9rem 1rem;border:1px solid #ffffff08;transition:.3s}
+.highlight-item:hover{border-color:#00d4ff18}
+.highlight-item .icon{font-size:1.2rem}
+.highlight-item .text{font-size:.85rem;color:#ddd;font-weight:500}
+
+/* timeline */
+.timeline{position:relative;padding-left:2.5rem}
+.timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,#00d4ff22,#7b61ff22,#ff6b9d22)}
+.tl-item{position:relative;padding-bottom:2.5rem;padding-left:1.5rem;opacity:0;transform:translateX(-20px)}
+.tl-item.visible{animation:tlFade .5s forwards}
+.tl-item:nth-child(1){animation-delay:0s}
+.tl-item:nth-child(2){animation-delay:.1s}
+.tl-item:nth-child(3){animation-delay:.2s}
+.tl-item:nth-child(4){animation-delay:.3s}
+.tl-item:nth-child(5){animation-delay:.4s}
+@keyframes tlFade{to{opacity:1;transform:translateX(0)}}
+.tl-item::before{content:'';position:absolute;left:-1.95rem;top:6px;width:12px;height:12px;border-radius:50%;background:#0b0b16;border:2px solid #00d4ff;transition:.3s}
+.tl-item:hover::before{background:#00d4ff;box-shadow:0 0 20px #00d4ff44}
+.tl-item .company{font-size:1.05rem;font-weight:600;color:#fff}
+.tl-item .role{color:#00d4ff;font-size:.82rem;font-weight:500;margin-top:.1rem}
+.tl-item .period{color:#444;font-size:.78rem;margin-top:.1rem;font-weight:500}
+.tl-item p{color:#ddd;font-size:.86rem;margin-top:.5rem;max-width:600px;line-height:1.7}
+.tl-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.tl-tags span{background:#00d4ff0a;color:#00d4ff88;font-size:.7rem;padding:.15rem .65rem;border-radius:100px;border:1px solid #00d4ff12;font-weight:500}
+
+/* projects */
+.project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem}
+.proj-card{background:#0b0b16;border:1px solid #ffffff0a;border-radius:16px;padding:1.75rem;cursor:pointer;transition:.35s;position:relative;overflow:hidden}
+.proj-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00d4ff44,transparent);opacity:0;transition:.35s}
+.proj-card:hover::after{opacity:1}
+.proj-card:hover{border-color:#00d4ff1a;transform:translateY(-6px);box-shadow:0 20px 60px #00000066}
+.proj-card .picon{font-size:2rem;margin-bottom:.6rem}
+.proj-card h3{font-size:1.05rem;font-weight:600;color:#fff;margin-bottom:.35rem}
+.proj-card .pdesc{font-size:.84rem;color:#ccc;margin-bottom:1rem;line-height:1.6}
+.proj-card .plink{color:#00d4ff88;font-size:.8rem;text-decoration:none;font-weight:500;transition:.2s;display:inline-flex;align-items:center;gap:.35rem}
+.proj-card .plink:hover{color:#00d4ff}
+.proj-card .ptags{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.8rem}
+.proj-card .ptags span{font-size:.68rem;padding:.15rem .55rem;border-radius:100px;background:#7b61ff0d;color:#7b61ff88;border:1px solid #7b61ff12;font-weight:500}
+
+/* skills + tree */
+.skills-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.skills-list{display:flex;flex-direction:column;gap:.5rem}
+.skill-bar-group{margin-bottom:.25rem}
+.skill-bar-label{display:flex;justify-content:space-between;font-size:.85rem;color:#f0f0f0;margin-bottom:.35rem;font-weight:600}
+.skill-bar{height:4px;background:#ffffff0a;border-radius:4px;overflow:hidden}
+.skill-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b61ff);width:0;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.skill-bar-fill.animated{width:var(--pct)}
+.skill-tree-container{background:#0b0b16;border:1px solid #ffffff0a;border-radius:16px;padding:1.5rem;height:420px;overflow:hidden;position:relative}
+#skill-tree-canvas{width:100%;height:100%}
+
+/* education */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem}
+.edu-card{background:#0b0b16;border:1px solid #ffffff08;border-radius:14px;padding:1.5rem;transition:.3s}
+.edu-card:hover{border-color:#00d4ff18;transform:translateY(-3px)}
+.edu-card h3{font-size:1rem;font-weight:600;color:#fff;margin-bottom:.2rem}
+.edu-card .meta{font-size:.82rem;color:#00d4ff99;margin-top:.15rem}
+.edu-card .period{font-size:.78rem;color:#555;margin-top:.1rem}
+.edu-card .extra{font-size:.78rem;color:#777;margin-top:.35rem;font-style:italic}
+
+/* volunteer */
+.vol-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.vol-card{background:#0b0b16;border:1px solid #ffffff08;border-radius:14px;padding:1.5rem;transition:.3s}
+.vol-card:hover{border-color:#ff6b9d22;transform:translateY(-3px)}
+.vol-card h3{font-size:.95rem;font-weight:600;color:#fff;margin-bottom:.15rem}
+.vol-card .org{color:#ff6b9d;font-size:.78rem;font-weight:500}
+.vol-card .period{color:#444;font-size:.75rem}
+.vol-card p{color:#ddd;font-size:.84rem;margin-top:.5rem;line-height:1.6}
+
+/* contact */
+.contact-section{text-align:center;padding-bottom:4rem}
+.contact-section p{color:#ccc;font-size:.95rem;max-width:500px;margin:1.5rem auto 2.5rem}
+.contact-grid{display:flex;justify-content:center;gap:1.25rem;flex-wrap:wrap}
+.contact-card{display:flex;align-items:center;gap:.85rem;background:#0b0b16;border:1px solid #ffffff0a;border-radius:14px;padding:1.35rem 2.25rem;text-decoration:none;color:#fff;font-size:1.1rem;font-weight:600;transition:.35s cubic-bezier(.22,1,.36,1);cursor:default}
+.contact-card:hover{border-color:#00d4ff66;color:#00d4ff;background:#00d4ff04;transform:scale(1.12)}
+.contact-card .emoji{font-size:1.5rem}
+
+/* footer */
+footer{text-align:center;padding:2rem;color:#333;font-size:.78rem;border-top:1px solid #ffffff06;position:relative;z-index:1}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:#000000cc;backdrop-filter:blur(8px);z-index:2000;display:none;justify-content:center;align-items:center;padding:2rem;opacity:0;transition:opacity .3s}
+.modal-overlay.active{display:flex;opacity:1}
+.modal{background:#0b0b16;border:1px solid #ffffff12;border-radius:20px;max-width:600px;width:100%;max-height:80vh;overflow-y:auto;padding:2.5rem;position:relative;transform:scale(.95);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.modal-overlay.active .modal{transform:scale(1)}
+.modal-close{position:absolute;top:1rem;right:1rem;background:transparent;border:1px solid #ffffff12;color:#666;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.1rem;transition:.2s;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:#ff444415;border-color:#ff444433;color:#ff4444}
+.modal h2{font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:.5rem}
+.modal .mrole{color:#00d4ff;font-size:.85rem;font-weight:500}
+.modal .mperiod{color:#444;font-size:.78rem;margin-bottom:1rem}
+.modal p{color:#ddd;font-size:.88rem;line-height:1.7;margin-bottom:1rem}
+.modal ul{list-style:none;padding:0;margin-bottom:1rem}
+.modal ul li{color:#ccc;font-size:.84rem;padding:.35rem 0;padding-left:1.2rem;position:relative;line-height:1.5}
+.modal ul li::before{content:'▸';position:absolute;left:0;color:#00d4ff66}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* responsive */
+@media(max-width:900px){
+  .hero-grid,.about-grid,.skills-wrapper{grid-template-columns:1fr}
+  .tree-container{height:380px}
+  .skill-tree-container{height:320px}
+  .edu-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:#05050af5;backdrop-filter:blur(16px);padding:1rem;flex-direction:column;border-bottom:1px solid #ffffff08}
+  .nav-links.open{display:flex}
+  .mobile-menu-btn{display:block}
+  .hero-grid{gap:2rem}
+  .hero h1{font-size:2.4rem}
+  .vol-grid,.edu-grid{grid-template-columns:1fr}
+  .project-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .flip-card{height:110px}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .flip-card{height:100px}
+  .hero-meta{flex-direction:column;gap:.75rem}
+  .contact-grid{flex-direction:column;align-items:center}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav id="navbar">
+  <a href="#" style="text-decoration:none;color:#fff;font-weight:800;font-size:1.1rem;letter-spacing:-.5px;display:flex;align-items:center;gap:.3rem">BŞ<span style="color:#00d4ff;font-weight:400">✦</span></a>
+  <ul class="nav-links" id="navLinks"></ul>
+  <button class="lang-btn" id="langToggle" onclick="toggleLang()">TR</button>
+  <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid">
+    <div>
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem">
+        <span style="font-size:.8rem;color:#00d4ff88;font-weight:500;letter-spacing:1px" data-i18n="heroTag">✦ GAME DESIGNER</span>
+        <span style="width:40px;height:1px;background:linear-gradient(90deg,#00d4ff44,transparent)"></span>
+      </div>
+      <h1>Bilgenaz <span class="gradient">Şen</span></h1>
+      <p class="sub" data-i18n="heroSub">Designing hybrid-casual mobile puzzle games — level design, ideation, and CPI video production driven by market data.</p>
+      <div class="hero-meta">
+        <a href="mailto:sbilgenaz@gmail.com">✉️ sbilgenaz@gmail.com</a>
+        <a href="tel:+905307975940">📞 +90 530 797 59 40</a>
+        <a href="https://www.linkedin.com/in/bilgenazsen/" target="_blank">🔗 LinkedIn</a>
+        <a href="https://www.figma.com/proto/jwwKzHNHB2c7tMmkPFnvif/Portfolio" target="_blank">🎨 Figma Portfolio</a>
+      </div>
+      <div class="hero-btns">
+        <a href="#projects" class="btn btn-primary"><span data-i18n="heroBtn1">Projeleri İncele</span> →</a>
+        <a href="#contact" class="btn btn-outline" data-i18n="heroBtn2">İletişim</a>
+      </div>
+    </div>
+    <div>
+      <div class="tree-container">
+        <canvas id="tree-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="num" data-count="5">0</div><div class="lbl" data-i18n="stat1">Published Games</div></div><div class="flip-card-back"><p data-i18n="stat1back">I worked as a level/game designer on these titles – some are team efforts, not solo launches.</p></div></div></div>
+    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="num" data-count="3">0</div><div class="lbl" data-i18n="stat2">Years in Industry</div></div><div class="flip-card-back"><p data-i18n="stat2back">From internships to my current role at Zinky Games, building game design expertise since 2022.</p></div></div></div>
+    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="num" data-count="7">0</div><div class="lbl" data-i18n="stat3">Volunteer Projects</div></div><div class="flip-card-back"><p data-i18n="stat3back">Led and contributed to 7+ community initiatives – from coding education to team coordination.</p></div></div></div>
+    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><div class="num" data-count="4">0</div><div class="lbl" data-i18n="stat4">Tools & Languages</div></div><div class="flip-card-back"><p data-i18n="stat4back">Figma, Unity, Blender, Adobe Suite, Python + bilingual (TR/EN) communication.</p></div></div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="reveal">
+  <div class="section-label" data-i18n="aboutLabel">✦ Hakkımda</div>
+  <h2 class="section-title" data-i18n="aboutTitle">Who I Am</h2>
+  <p class="section-sub" data-i18n="aboutSub">A multidisciplinary game designer blending creativity with data</p>
+  <div class="about-grid">
+    <div class="about-text">
+      <p data-i18n="aboutP1">I'm a game designer specializing in <strong style="color:#ddd">hybrid-casual mobile puzzle games</strong>. I've worked at Zinky Games (level design, ideation, CPI), SEBIT at ODTÜ Teknokent (instructional design), and I'm currently building my own AI-powered education platform.</p>
+      <p data-i18n="aboutP2">I actively track global market trends through <strong style="color:#ddd">Sensor Tower, Data.ai, AppMagic, AppAgg, and StoreGlide</strong> to align my designs with current player behaviors and market demands. Every level I design is backed by market research.</p>
+      <p data-i18n="aboutP3">With a background in <strong style="color:#ddd">Industrial Design at METU</strong> and experience spanning game design, translation, education, and volunteering, I bring a truly multidisciplinary perspective to every project I touch.</p>
+    </div>
+    <div>
+      <div class="about-highlights">
+        <div class="highlight-item"><span class="icon">🎯</span><span class="text" data-i18n="hl1">Puzzle & Level Design</span></div>
+        <div class="highlight-item"><span class="icon">📊</span><span class="text" data-i18n="hl2">Market Trend Analysis</span></div>
+        <div class="highlight-item"><span class="icon">🎬</span><span class="text" data-i18n="hl3">CPI Video Production</span></div>
+        <div class="highlight-item"><span class="icon">🧠</span><span class="text" data-i18n="hl4">Game Ideation</span></div>
+        <div class="highlight-item"><span class="icon">🌍</span><span class="text" data-i18n="hl5">Bilingual (TR/EN)</span></div>
+        <div class="highlight-item"><span class="icon">🤝</span><span class="text" data-i18n="hl6">Team Collaboration</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="reveal">
+  <div class="section-label" data-i18n="expLabel">✦ Deneyim</div>
+  <h2 class="section-title" data-i18n="expTitle">Work History</h2>
+  <p class="section-sub" data-i18n="expSub">My journey in game design so far</p>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="reveal">
+  <div class="section-label">✦ Oyunlar</div>
+  <h2 class="section-title" data-i18n="projTitle">Game Projects</h2>
+  <p class="section-sub" data-i18n="projSub">Published titles I have contributed to</p>
+  <div class="project-grid" id="projectGrid"></div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="reveal">
+  <div class="section-label">✦ Yetenekler</div>
+  <h2 class="section-title" data-i18n="skillsTitle">Skills & Tools</h2>
+  <p class="section-sub" data-i18n="skillsSub">What I bring to the table</p>
+  <div class="skills-wrapper">
+    <div>
+      <div class="skills-list" id="skillsList"></div>
+    </div>
+    <div>
+      <div class="skill-tree-container">
+        <canvas id="skill-tree-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education" class="reveal">
+  <div class="section-label">✦ Eğitim</div>
+  <h2 class="section-title" data-i18n="eduTitle">Education</h2>
+  <p class="section-sub" data-i18n="eduSub">Academic background</p>
+  <div class="edu-grid" id="eduGrid"></div>
+</section>
+
+<!-- VOLUNTEER -->
+<section id="volunteer" class="reveal">
+  <div class="section-label">✦ Gönüllülük</div>
+  <h2 class="section-title" data-i18n="volTitle">Volunteering & Academic</h2>
+  <p class="section-sub" data-i18n="volSub">Community work, seminars, and conferences</p>
+  <div class="vol-grid" id="volGrid"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="reveal">
+  <div class="section-label">✦ İletişim</div>
+  <h2 class="section-title" data-i18n="contactTitle">Get in Touch</h2>
+  <p data-i18n="contactSub">Whether it's a job opportunity, collaboration, or just to say hi – I'd love to hear from you.</p>
+  <div class="contact-grid">
+    <a href="mailto:sbilgenaz@gmail.com" class="contact-card">✉️ sbilgenaz@gmail.com</a>
+    <a href="tel:+905307975940" class="contact-card">📞 +90 530 797 59 40</a>
+    <a href="https://wa.me/905307975940" target="_blank" class="contact-card">💬 WhatsApp</a>
+    <a href="https://www.linkedin.com/in/bilgenazsen/" target="_blank" class="contact-card">🔗 LinkedIn</a>
+    <a href="https://www.figma.com/proto/jwwKzHNHB2c7tMmkPFnvif/Portfolio" target="_blank" class="contact-card">🎨 Figma Portfolio</a>
+  </div>
+</section>
+
+<footer>© 2026 Bilgenaz Şen – designed with <span style="color:#ff6b9d66">✦</span></footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL DATA -->
+<script>
+const modalData = {
+  en: [
+    { title:'Zinky Games', role:'Level Designer', period:'2025-2026', desc:'Worked on hybrid-casual mobile puzzle games. Responsibilities included:', items:['Trend tracking across AppMagic, Sensor Tower, Data.ai','Level design and ideation for multiple titles','CPI (Cost Per Install) video production','Data-driven design decisions based on market analysis','Collaborating with cross-functional teams'] },
+    { title:'SEBIT – ODTÜ Teknokent', role:'Instructional Designer', period:'2026', desc:'Designed gamified instructional content and e-learning solutions at SEBIT.', items:['Gamified instructional content design','E-learning platform solutions','Cross-functional collaboration','Curriculum design'] },
+    { title:'UDO Games', role:'Game Design Intern', period:'2025', desc:'Designed and developed a hybrid-casual game from scratch with the intern team.', items:['Full game concept development','Level and mechanic design','Team collaboration and agile workflow','Game "Slice the Soap" – from idea to prototype'] },
+    { title:'METU – Game Design Course ID 417', role:'Game Design Student', period:'2023', desc:'Worked on an indie game project "Escape if You Can" as part of a multidisciplinary team.', items:['Narrative design and worldbuilding','Level design using Unity','3D modeling and asset creation in Blender','Team-based game development cycle'] },
+    { title:'Kodland', role:'Online Coding Tutor', period:'2022', desc:'Taught kids how to code and create games using Scratch.', items:['Teaching Scratch programming to children','Preparing basic game projects','Fostering creativity through technology'] },
+    { title:'Sapiens Press', role:'Translator & Editor', period:'', desc:'Literary translation and editorial work.', items:['Translation: "The Wise Olive Tree" (Turkish → English)','Editing classical literature (English & Russian)','Proofreading and editorial quality control'] },
+    { title:'AI Education Platform', role:'Founder & Developer', period:'Current', desc:'Building an AI-powered education platform.', items:['Platform architecture and development','AI integration for personalized learning','Full-stack development'] }
+  ],
+  tr: [
+    { title:'Zinky Games', role:'Level Tasarımcısı', period:'2025-2026', desc:'Hibrit-casual mobil puzzle oyunları üzerinde çalıştım. Sorumluluklarım:', items:['AppMagic, Sensor Tower, Data.ai ile trend takibi','Level tasarımı ve fikir geliştirme','CPI (Cost Per Install) video prodüksiyonu','Veri odaklı tasarım kararları','Çapraz fonksiyonel ekiplerle işbirliği'] },
+    { title:'SEBIT – ODTÜ Teknokent', role:'Instructional Designer', period:'2026', desc:'SEBIT\'te oyunlaştırılmış öğretim tasarımı ve e-öğrenme çözümleri geliştirdim.', items:['Oyunlaştırılmış öğretim içeriği tasarımı','E-öğrenme platform çözümleri','Çapraz fonksiyonel işbirliği','Müfredat tasarımı'] },
+    { title:'UDO Games', role:'Oyun Tasarımı Stajyeri', period:'2025', desc:'Stajyer ekibiyle sıfırdan bir hibrit-casual oyun tasarladık ve geliştirdik.', items:['Tam oyun konsepti geliştirme','Level ve mekanik tasarımı','Takım işbirliği ve agile çalışma','"Slice the Soap" – fikirden prototipe'] },
+    { title:'ODTÜ – Oyun Tasarımı Dersi ID 417', role:'Oyun Tasarımı Öğrencisi', period:'2023', desc:'"Escape if You Can" indie oyun projesinde multidisipliner bir ekiple çalıştım.', items:['Hikaye tasarımı ve dünya inşası','Unity ile level tasarımı','Blender ile 3D modelleme','Takım bazlı oyun geliştirme döngüsü'] },
+    { title:'Kodland', role:'Online Kodlama Eğitmeni', period:'2022', desc:'Çocuklara Scratch ile kodlama ve oyun yapımı öğrettim.', items:['Scratch programlama eğitimi','Temel oyun projeleri hazırlama','Teknolojiyle yaratıcılığı teşvik'] },
+    { title:'Sapiens Press', role:'Çevirmen & Editör', period:'', desc:'Edebi çeviri ve editörlük çalışmaları.', items:['Çeviri: "Bilge Zeytin Ağacı" (Türkçe → İngilizce)','Klasik edebiyat eserlerinde editörlük (İngilizce & Rusça)','Düzeltme ve editoryal kalite kontrol'] },
+    { title:'AI Eğitim Platformu', role:'Kurucu & Geliştirici', period:'Güncel', desc:'Yapay zeka destekli eğitim platformu geliştiriyorum.', items:['Platform mimarisi ve geliştirme','Kişiselleştirilmiş öğrenme için AI entegrasyonu','Full-stack geliştirme'] }
+  ]
+};
+</script>
+
+<script>
+// ====== LANGUAGE ======
+let currentLang = 'en';
+
+const lang = {
+  en: {
+    heroTag:'✦ GAME DESIGNER', heroSub:'Designing hybrid-casual mobile puzzle games — level design, ideation, and CPI video production driven by market data.',
+    heroBtn1:'View Projects', heroBtn2:'Contact',
+    stat1:'Published Games', stat2:'Years in Industry', stat3:'Volunteer Projects', stat4:'Tools & Languages',
+    stat1back:'I was the game designer on these titles and shipped them with the Zinky team.', stat2back:'I have been building experience in game design and instructional design since 2022 across internships, Zinky Games, and SEBIT.', stat3back:'Led over 7 community initiatives including coding education for kids and team coordination.', stat4back:'Figma, Unity, Blender, Adobe Suite, Python and bilingual (TR/EN) communication.',
+    aboutLabel:'✦ About', aboutTitle:'Who I Am', aboutSub:'A multidisciplinary game designer blending creativity with data',
+    aboutP1:'I\'m a game designer specializing in hybrid-casual mobile puzzle games. I\'ve worked at Zinky Games (level design, ideation, CPI video production), SEBIT at ODTÜ Teknokent (instructional design), and I\'m currently building my own AI-powered education platform.',
+    aboutP2:'I actively track global market trends through Sensor Tower, Data.ai, AppMagic, AppAgg, and StoreGlide to align my designs with current player behaviors and market demands.',
+    aboutP3:'With a background in Industrial Design at METU and experience spanning game design, translation, education, and volunteering, I bring a truly multidisciplinary perspective to every project.',
+    hl1:'Puzzle & Level Design', hl2:'Market Trend Analysis', hl3:'CPI Video Production', hl4:'Game Ideation', hl5:'Bilingual (TR/EN)', hl6:'Team Collaboration',
+    expLabel:'✦ Experience', expTitle:'Work History', expSub:'My journey in game design so far',
+    projTitle:'Game Projects', projSub:'Published titles I have contributed to',
+    skillsTitle:'Skills & Tools', skillsSub:'What I bring to the table',
+    eduTitle:'Education', eduSub:'Academic background',
+    volTitle:'Volunteering & Academic', volSub:'Community work, seminars, and conferences',
+    contactTitle:'Get in Touch', contactSub:'If you have a job opportunity, want to collaborate, or just feel like saying hi – I would love to hear from you.',
+    navAbout:'About', navExp:'Experience', navProj:'Projects', navEdu:'Education', navSkills:'Skills', navVol:'Volunteer', navContact:'Contact',
+    exp0_company:'Zinky Games', exp0_role:'Level Designer', exp0_period:'2025-2026', exp0_desc:'Trend tracking, ideation, designing levels and CPI videos for hybrid-casual mobile games.',
+    exp1_company:'SEBIT – ODTÜ Teknokent', exp1_role:'Instructional Designer', exp1_period:'2026', exp1_desc:'Designed gamified instructional content and e-learning solutions at SEBIT, ODTÜ Teknokent.',
+    exp2_company:'UDO Games', exp2_role:'Game Design Intern', exp2_period:'2025', exp2_desc:'Designed and developed "Slice the Soap" – a hybrid-casual game – with the intern team.',
+    exp3_company:'METU – Game Design Course (ID 417)', exp3_role:'Game Design Student', exp3_period:'2023', exp3_desc:'Worked on "Escape if You Can" indie game project. Created narrative, designed levels using Unity and Blender.',
+    exp4_company:'Kodland', exp4_role:'Online Coding Tutor', exp4_period:'2022', exp4_desc:'Taught Scratch and prepared basic games with children.',
+    exp5_company:'Sapiens Press', exp5_role:'Translator & Editor', exp5_period:'', exp5_desc:'Translated "The Wise Olive Tree" (Turkish to English). Edited classical literature works (English & Russian).',
+    exp6_company:'AI Education Platform', exp6_role:'Founder & Developer', exp6_period:'Current', exp6_desc:'Building an AI-powered education platform – currently in development.',
+    proj0_name:'Sort Away 3D', proj0_desc:'Hybrid-casual sorting puzzle – level design, ideation & CPI video.',
+    proj1_name:'Poffle Pop', proj1_desc:'Pop-mechanic hybrid-casual game – level design & CPI video.',
+    proj2_name:'Pot Frenzy', proj2_desc:'Cooking-themed hybrid-casual game – level design & ideation.',
+    proj3_name:'Chain Popper', proj3_desc:'Chain-reaction puzzle game – level design & CPI production.',
+    proj4_name:'Slice the Soap', proj4_desc:'Intern team project – designed and developed from scratch.',
+    edu0_school:'Middle East Technical University', edu0_prog:'Industrial Design (Minor in Product Design)', edu0_period:'2024 – Present',
+    edu1_school:'Middle East Technical University', edu1_prog:'Foreign Language Education (Undergraduate)', edu1_period:'2021 – Present',
+    edu2_school:'Istanbul University', edu2_prog:'Business Administration (Undergraduate)', edu2_period:'2019 – 2021', edu2_gpa:'Transferred to METU',
+    vol0_title:'METU TOG Team Coordinator', vol0_org:'Middle East Technical University', vol0_desc:'Strategic planning and execution of initiatives. Project management, team coordination, and designing projects to reduce opportunity inequality.',
+    vol1_title:"Let's Code with Children", vol1_org:'METU TOG', vol1_desc:'Teaching Scratch and basic game development to disadvantaged children in public K-12 schools.',
+    vol2_title:'Master Trainer – Yeşil Gezegen', vol2_org:'Habitat Association × Vodafone Turkey Foundation', vol2_period:'2022 – Present', vol2_desc:'Instructing educators on sustainability and climate change project development for children.',
+    vol3_title:'Trainer – Minik Eller Kod Yazıyor', vol3_org:'Habitat Association × QNB Finansbank', vol3_period:'2022 – Present', vol3_desc:'Teaching basic programming and coding literacy to children aged 8-14.',
+    vol4_title:'Ankara 3rd Literature Conference', vol4_org:'TED University & Ankara University', vol4_desc:'Presentation on migration literature and multiracial societies portrayed in video games.',
+    vol5_title:'I. National Translation Studies Seminar', vol5_desc:'Article on uniformity of artificial neural networks with natural languages in AI real-time translation.',
+    vol6_title:'International Coordinator – Publications', vol6_org:'EESTEC', vol6_desc:'Coordinated international publications for the Electrical Engineering Students\' European Association.',
+    ptag0:'Hybrid-Casual', ptag1:'Level Design', ptag2:'CPI', ptag3:'Puzzle', ptag4:'Intern Project'
+  },
+  tr: {
+    heroTag:'✦ OYUN TASARIMCISI', heroSub:'Hibrit-casual mobil puzzle oyunları tasarlıyorum — level tasarımı, fikir geliştirme ve veri odaklı CPI video prodüksiyonu.',
+    heroBtn1:'Projeleri İncele', heroBtn2:'İletişim',
+    stat1:'Yayınlanan Oyun', stat2:'Sektör Deneyimi', stat3:'Gönüllü Proje', stat4:'Araç & Dil',
+    stat1back:"Bu oyunların game designer'ı bendim ve Zinky ekibiyle birlikte çıkardık.", stat2back:'2022\'den beri staj, Zinky Games ve SEBIT\'te oyun tasarımı ve öğretim tasarımı alanında deneyim kazanıyorum.', stat3back:'Çocuklara kodlama öğretmekten ekip koordinasyonuna, 7\'den fazla topluluk girişiminde liderlik yaptım.', stat4back:'Figma, Unity, Blender, Adobe Suite, Python + çift dilli (TR/EN) iletişim.',
+    aboutLabel:'✦ Hakkımda', aboutTitle:'Kimim Ben', aboutSub:'Yaratıcılık ve veriyi birleştiren multidisipliner bir oyun tasarımcısı',
+    aboutP1:'Hibrit-casual mobil puzzle oyunları üzerine uzmanlaşmış bir oyun tasarımcısıyım. Zinky Games\'te level tasarımı, fikir geliştirme ve CPI prodüksiyonu, SEBIT ODTÜ Teknokent\'te instructional designer olarak çalıştım ve şu anda kendi AI destekli eğitim platformumu geliştiriyorum.',
+    aboutP2:'Sensor Tower, Data.ai, AppMagic, AppAgg ve StoreGlide ile küresel pazar trendlerini takip ederek tasarımlarımı güncel oyuncu davranışlarına ve pazar taleplerine göre şekillendiriyorum.',
+    aboutP3:'ODTÜ Endüstriyel Tasarım geçmişim ve oyun tasarımı, çeviri, eğitim ve gönüllülük alanlarındaki deneyimimle her projeye multidisipliner bir bakış açısı getiriyorum.',
+    hl1:'Puzzle & Level Tasarımı', hl2:'Pazar Trend Analizi', hl3:'CPI Video Prodüksiyonu', hl4:'Oyun Fikir Geliştirme', hl5:'Çift Dilli (TR/EN)', hl6:'Takım Çalışması',
+    expLabel:'✦ Deneyim', expTitle:'İş Geçmişim', expSub:'Oyun tasarımı yolculuğum',
+    projTitle:'Oyun Projeleri', projSub:'Katkıda bulunduğum yayınlanmış oyunlar',
+    skillsTitle:'Yetenekler & Araçlar', skillsSub:'Neler sunuyorum',
+    eduTitle:'Eğitim', eduSub:'Akademik geçmiş',
+    volTitle:'Gönüllülük & Akademik', volSub:'Topluluk çalışmaları, seminerler ve konferanslar',
+    contactTitle:'İletişime Geç', contactSub:'Bir iş fırsatınız varsa, bir işbirliği yapmak isterseniz ya da sadece merhaba demek için yazın – çok mutlu olurum.',
+    navAbout:'Hakkımda', navExp:'Deneyim', navProj:'Projeler', navEdu:'Eğitim', navSkills:'Yetenekler', navVol:'Gönüllü', navContact:'İletişim',
+    exp0_company:'Zinky Games', exp0_role:'Level Tasarımcısı', exp0_period:'2025-2026', exp0_desc:'Trend takibi, fikir geliştirme, hibrit-casual mobil oyunlar için level tasarımı ve CPI videoları üretimi.',
+    exp1_company:'SEBIT – ODTÜ Teknokent', exp1_role:'Instructional Designer', exp1_period:'2026', exp1_desc:'SEBIT, ODTÜ Teknokent\'te oyunlaştırılmış öğretim tasarımı ve e-öğrenme çözümleri geliştirdim.',
+    exp2_company:'UDO Games', exp2_role:'Oyun Tasarımı Stajyeri', exp2_period:'2025', exp2_desc:'Stajyer ekibiyle "Slice the Soap" hibrit-casual oyununu tasarladık ve geliştirdik.',
+    exp3_company:'ODTÜ – Oyun Tasarımı Dersi (ID 417)', exp3_role:'Oyun Tasarımı Öğrencisi', exp3_period:'2023', exp3_desc:'"Escape if You Can" indie oyun projesinde çalıştım. Unity ve Blender ile hikaye oluşturma ve level tasarımı yaptım.',
+    exp4_company:'Kodland', exp4_role:'Online Kodlama Eğitmeni', exp4_period:'2022', exp4_desc:'Scratch öğrettim ve çocuklarla temel oyunlar hazırladım.',
+    exp5_company:'Sapiens Press', exp5_role:'Çevirmen & Editör', exp5_period:'', exp5_desc:'"Bilge Zeytin Ağacı" çevirisi (Türkçe → İngilizce). Klasik edebiyat eserlerinde editörlük (İngilizce & Rusça).',
+    exp6_company:'AI Eğitim Platformu', exp6_role:'Kurucu & Geliştirici', exp6_period:'Güncel', exp6_desc:'Yapay zeka destekli bir eğitim platformu üzerinde çalışıyorum.',
+    proj0_name:'Sort Away 3D', proj0_desc:'Hibrit-casual sıralama puzzle – level tasarımı, fikir & CPI videosu.',
+    proj1_name:'Poffle Pop', proj1_desc:'Pop mekanikli hibrit-casual oyun – level tasarımı & CPI videosu.',
+    proj2_name:'Pot Frenzy', proj2_desc:'Yemek temalı hibrit-casual oyun – level tasarımı & fikir geliştirme.',
+    proj3_name:'Chain Popper', proj3_desc:'Zincir reaksiyon puzzle oyunu – level tasarımı & CPI prodüksiyonu.',
+    proj4_name:'Slice the Soap', proj4_desc:'Stajyer ekibi projesi – sıfırdan tasarlanıp geliştirildi.',
+    edu0_school:'Orta Doğu Teknik Üniversitesi', edu0_prog:'Endüstriyel Tasarım (Ürün Tasarımı Yan Dal)', edu0_period:'2024 – Devam',
+    edu1_school:'Orta Doğu Teknik Üniversitesi', edu1_prog:'Yabancı Dil Eğitimi (Lisans)', edu1_period:'2021 – Devam',
+    edu2_school:'İstanbul Üniversitesi', edu2_prog:'İşletme (Lisans)', edu2_period:'2019 – 2021', edu2_gpa:'ODTÜ\'ye yatay geçiş',
+    vol0_title:'ODTÜ TOG Ekip Koordinatörü', vol0_org:'Orta Doğu Teknik Üniversitesi', vol0_desc:'Stratejik planlama ve proje yönetimi. Fırsat eşitsizliğini azaltmaya yönelik projeler tasarlama.',
+    vol1_title:'Çocuklarla Kod Yazalım', vol1_org:'ODTÜ TOG', vol1_desc:'Devlet okullarındaki dezavantajlı çocuklara Scratch ve temel oyun geliştirme öğretimi.',
+    vol2_title:'Master Trainer – Yeşil Gezegen', vol2_org:'Habitat Derneği × Vodafone Türkiye Vakfı', vol2_period:'2022 – Devam', vol2_desc:'Eğitimcilere sürdürülebilirlik ve iklim değişikliği proje geliştirme eğitimi.',
+    vol3_title:'Eğitmen – Minik Eller Kod Yazıyor', vol3_org:'Habitat Derneği × QNB Finansbank', vol3_period:'2022 – Devam', vol3_desc:'8-14 yaş arası çocuklara temel programlama ve kodlama eğitimi.',
+    vol4_title:'3. Ankara Edebiyat Konferansı', vol4_org:'TED Üniversitesi & Ankara Üniversitesi', vol4_desc:'Video oyunlarında göç edebiyatı ve çok ırklı toplumlar üzerine sunum.',
+    vol5_title:'I. Ulusal Çeviribilim Semineri', vol5_desc:'Yapay sinir ağlarının doğal dillerle gerçek zamanlı çeviride tekdüzeliği üzerine makale.',
+    vol6_title:'Uluslararası Koordinatör – Yayınlar', vol6_org:'EESTEC', vol6_desc:'Elektrik-Elektronik Mühendisliği Öğrencileri Avrupa Birliği için uluslararası yayın koordinasyonu.',
+    ptag0:'Hibrit-Casual', ptag1:'Level Tasarımı', ptag2:'CPI', ptag3:'Puzzle', ptag4:'Staj Projesi'
+  }
+};
+
+function t(key) { return lang[currentLang][key] || key; }
+function hasKey(key) { return lang[currentLang][key] !== undefined && lang[currentLang][key] !== ''; }
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'tr' : 'en';
+  document.getElementById('langToggle').textContent = currentLang === 'en' ? 'TR' : 'EN';
+  renderContent();
+}
+
+// ====== RENDER ======
+function renderContent() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    el.textContent = t(key);
+  });
+
+  // nav
+  const nl = document.getElementById('navLinks');
+  const items = ['about','experience','projects','education','skills','volunteer','contact'];
+  const labels = ['navAbout','navExp','navProj','navEdu','navSkills','navVol','navContact'];
+  nl.innerHTML = items.map((id,i) => `<li><a href="#${id}">${t(labels[i])}</a></li>`).join('');
+
+  // timeline
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const co = t(`exp${i}_company`);
+    if (!co || co === `exp${i}_company`) continue;
+    const tags = [['Level Design','CPI','Mobile Games'],['Instructional Design','Gamification','E-Learning'],['Game Design','Internship'],['Unity','Blender','Level Design'],['Scratch','Teaching'],['Translation','Editing'],['AI','Education','Platform']][i] || [];
+    tl.innerHTML += `
+      <div class="tl-item visible">
+        <div class="company">${co}</div>
+        <div class="role">${t(`exp${i}_role`)}</div>
+        ${hasKey(`exp${i}_period`) ? `<div class="period">${t(`exp${i}_period`)}</div>` : ''}
+        <p>${t(`exp${i}_desc`)}</p>
+        <div class="tl-tags">${tags.map(tg => `<span>${tg}</span>`).join('')}</div>
+      </div>`;
+  }
+
+  // projects
+  const pg = document.getElementById('projectGrid');
+  const urls = ['https://apps.apple.com/us/app/sort-away-3d/id6752722735','https://apps.apple.com/us/app/poffle-pop/id6754154243','https://apps.apple.com/us/app/pot-frenzy/id6755947780','https://apps.apple.com/us/app/chain-popper/id6748336666',''];
+  const ptags = [['ptag0','ptag1','ptag2'],['ptag0','ptag1','ptag2'],['ptag0','ptag1'],['ptag0','ptag3','ptag2'],['ptag4']];
+  pg.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const nm = t(`proj${i}_name`);
+    if (!nm || nm === `proj${i}_name`) continue;
+    pg.innerHTML += `
+      <div class="proj-card" ${urls[i] ? `onclick="window.open('${urls[i]}','_blank')"` : ''}>
+        <div class="ptags">${ptags[i].map(tg => `<span>${t(tg)}</span>`).join('')}</div>
+        <div class="picon">${['🎨','💥','🍳','⛓️','🧼'][i]}</div>
+        <h3>${nm}</h3>
+        <div class="pdesc">${t(`proj${i}_desc`)}</div>
+        ${urls[i] ? '<a class="plink" href="'+urls[i]+'" target="_blank">App Store →</a>' : '<span style="color:#555;font-size:.8rem;">Internal Project</span>'}
+      </div>`;
+  }
+
+  // education
+  const eg = document.getElementById('eduGrid');
+  eg.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const sc = t(`edu${i}_school`);
+    if (!sc || sc === `edu${i}_school`) continue;
+    eg.innerHTML += `
+      <div class="edu-card">
+        <h3>${sc}</h3>
+        <div class="meta">${t(`edu${i}_prog`)}</div>
+        <div class="period">${t(`edu${i}_period`)}</div>
+        ${hasKey(`edu${i}_gpa`) ? `<div class="extra">${t(`edu${i}_gpa`)}</div>` : ''}
+      </div>`;
+  }
+
+  // skills
+  const skillsData = [
+    ['Level Design',92],['Game Design / Ideation',88],['CPI Video Production',85],
+    ['Market Trend Analysis',90],['Figma',82],['Unity',70],
+    ['Blender',60],['Adobe Audition',68],['Adobe InDesign',78],
+    ['Python',55],['Scratch',95],['Translation (TR/EN)',95]
+  ];
+  const sl = document.getElementById('skillsList');
+  sl.innerHTML = skillsData.map(([name,pct]) => `
+    <div class="skill-bar-group">
+      <div class="skill-bar-label"><span>${name}</span></div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="--pct:${pct}%"></div></div>
+    </div>
+  `).join('');
+
+  // volunteer
+  const vg = document.getElementById('volGrid');
+  vg.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const title = t(`vol${i}_title`);
+    if (!title || title === `vol${i}_title`) continue;
+    vg.innerHTML += `
+      <div class="vol-card">
+        <h3>${title}</h3>
+        ${hasKey(`vol${i}_org`) ? `<div class="org">${t(`vol${i}_org`)}</div>` : ''}
+        ${hasKey(`vol${i}_period`) ? `<div class="period">${t(`vol${i}_period`)}</div>` : ''}
+        <p>${t(`vol${i}_desc`)}</p>
+      </div>`;
+  }
+
+  // modal data is separate, loaded on click
+}
+
+renderContent();
+
+// ====== MODAL ======
+function openModal(idx) {
+  const data = modalData[currentLang][idx];
+  document.getElementById('modalBody').innerHTML = `
+    <h2>${data.title}</h2>
+    <div class="mrole">${data.role}</div>
+    ${data.period ? `<div class="mperiod">${data.period}</div>` : ''}
+    <p>${data.desc}</p>
+    <ul>${data.items.map(i => `<li>${i}</li>`).join('')}</ul>
+  `;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+document.getElementById('modalOverlay').addEventListener('click',(e)=>{
+  if(e.target === e.currentTarget) closeModal();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// timeline click to open modal
+document.addEventListener('click',e=>{
+  const item = e.target.closest('.tl-item');
+  if(item){
+    const idx = Array.from(document.querySelectorAll('.tl-item')).indexOf(item);
+    if(idx >= 0 && idx < 7) openModal(idx);
+  }
+});
+
+// ====== PARTICLE CANVAS ======
+const pc = document.getElementById('particle-canvas');
+const pctx = pc.getContext('2d');
+let pw, ph, particles = [];
+
+function resizeParticles(){
+  pw = pc.width = window.innerWidth;
+  ph = pc.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeParticles);
+resizeParticles();
+
+for(let i=0;i<60;i++){
+  particles.push({
+    x:Math.random()*pw, y:Math.random()*ph,
+    vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.3,
+    r:Math.random()*2+1, a:Math.random()*.5+.1
+  });
+}
+
+function drawParticles(){
+  pctx.clearRect(0,0,pw,ph);
+  particles.forEach(p=>{
+    p.x += p.vx; p.y += p.vy;
+    if(p.x<0) p.x=pw; if(p.x>pw) p.x=0;
+    if(p.y<0) p.y=ph; if(p.y>ph) p.y=0;
+    pctx.beginPath();
+    pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    pctx.fillStyle = `rgba(0,212,255,${p.a})`;
+    pctx.fill();
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ====== TREE CANVAS (Hero Match Tree) ======
+const tc = document.getElementById('tree-canvas');
+const tctx = tc.getContext('2d');
+let treeNodes = [];
+const treeLabels = {
+  en: ['Game Design','Level Design','Market Analysis','CPI Production','Ideation','Puzzle Design','Data-Driven'],
+  tr: ['Oyun Tasarımı','Level Tasarımı','Pazar Analizi','CPI Prodüksiyonu','Fikir Geliştirme','Puzzle Tasarımı','Veri Odaklı']
+};
+
+function resizeTree(){
+  const rect = tc.parentElement.getBoundingClientRect();
+  tc.width = rect.width || 400;
+  tc.height = rect.height || 500;
+  initTree();
+}
+window.addEventListener('resize', resizeTree);
+
+function initTree(){
+  const w = tc.width, h = tc.height;
+  const cx = w/2, cy = 70;
+  const labels = treeLabels[currentLang] || treeLabels.en;
+  
+  treeNodes = [
+    {x:cx, y:cy, r:22, label:labels[0], color:'#00d4ff'}, // root
+    {x:cx-110, y:cy+105, r:17, label:labels[1], color:'#7b61ff'},
+    {x:cx+110, y:cy+105, r:17, label:labels[2], color:'#7b61ff'},
+    {x:cx-155, y:cy+200, r:14, label:labels[3], color:'#ff6b9d'},
+    {x:cx-65, y:cy+200, r:14, label:labels[4], color:'#ff6b9d'},
+    {x:cx+65, y:cy+200, r:14, label:labels[5], color:'#ff6b9d'},
+    {x:cx+155, y:cy+200, r:14, label:labels[6], color:'#ff6b9d'}
+  ];
+}
+
+function drawTree(time){
+  const w = tc.width, h = tc.height;
+  tctx.clearRect(0,0,w,h);
+  
+  if(!treeNodes.length) initTree();
+  
+  // connections
+  treeNodes.forEach((n,i)=>{
+    if(i===0) return;
+    const p = i<=2 ? treeNodes[0] : (i<=4 ? treeNodes[1] : treeNodes[2]);
+    const grad = tctx.createLinearGradient(p.x,p.y,n.x,n.y);
+    grad.addColorStop(0,p.color+'44');
+    grad.addColorStop(1,n.color+'44');
+    tctx.beginPath();
+    tctx.moveTo(p.x,p.y);
+    tctx.lineTo(n.x,n.y);
+    tctx.strokeStyle = grad;
+    tctx.lineWidth = 1.5;
+    tctx.stroke();
+    
+    // flow particles
+    const t2 = (time/2000 + i * 0.3) % 1;
+    const fx = p.x + (n.x-p.x)*t2;
+    const fy = p.y + (n.y-p.y)*t2;
+    tctx.beginPath();
+    tctx.arc(fx,fy,2,0,Math.PI*2);
+    tctx.fillStyle = n.color + '88';
+    tctx.fill();
+  });
+  
+  // nodes
+  treeNodes.forEach((n,i)=>{
+    const pulse = Math.sin(time/800 + i) * 3;
+    tctx.beginPath();
+    tctx.arc(n.x,n.y,n.r+ (i===0 ? pulse*2 : pulse),0,Math.PI*2);
+    const grd = tctx.createRadialGradient(n.x-3,n.y-3,0,n.x,n.y,n.r+4);
+    grd.addColorStop(0,n.color+'55');
+    grd.addColorStop(1,n.color+'22');
+    tctx.fillStyle = grd;
+    tctx.fill();
+    tctx.strokeStyle = n.color + '66';
+    tctx.lineWidth = 1.5;
+    tctx.stroke();
+    
+    tctx.beginPath();
+    tctx.arc(n.x,n.y,n.r-3,0,Math.PI*2);
+    tctx.fillStyle = n.color + '22';
+    tctx.fill();
+    
+    // glow
+    tctx.beginPath();
+    tctx.arc(n.x,n.y,n.r+6+(i===0?pulse:0),0,Math.PI*2);
+    tctx.fillStyle = n.color + '08';
+    tctx.fill();
+    
+    // label
+    tctx.fillStyle = '#ddd';
+    tctx.font = i===0 ? '12px Inter,sans-serif' : '10px Inter,sans-serif';
+    tctx.textAlign = 'center';
+    tctx.fillText(n.label, n.x, n.y + n.r + 16);
+  });
+  
+  requestAnimationFrame(drawTree);
+}
+resizeTree();
+drawTree(0);
+
+// ====== SKILL TREE CANVAS (Behavior Tree) ======
+const stc = document.getElementById('skill-tree-canvas');
+const stctx = stc.getContext('2d');
+
+function resizeSkillTree(){
+  const rect = stc.parentElement.getBoundingClientRect();
+  stc.width = rect.width || 350;
+  stc.height = rect.height || 400;
+}
+window.addEventListener('resize', resizeSkillTree);
+resizeSkillTree();
+
+const skillTreeLabels = {
+  en: ['Game Design','Level Design','Market Analysis','Unity','Figma','Python','Blender','CPI Video','Data.ai','SensorTower','Illustrator','InDesign'],
+  tr: ['Oyun Tasarımı','Level Tasarımı','Pazar Analizi','Unity','Figma','Python','Blender','CPI Video','Data.ai','SensorTower','Illustrator','InDesign']
+};
+
+function drawSkillTree(time){
+  const w = stc.width, h = stc.height;
+  stctx.clearRect(0,0,w,h);
+  
+  const labels = skillTreeLabels[currentLang] || skillTreeLabels.en;
+  
+  const sNodes = [
+    {x:w/2, y:45, r:18, label:labels[0], color:'#00d4ff'},
+    {x:w/2-110, y:130, r:14, label:labels[1], color:'#7b61ff'},
+    {x:w/2+110, y:130, r:14, label:labels[2], color:'#7b61ff'},
+    {x:w/2-145, y:210, r:12, label:labels[3], color:'#ff6b9d'},
+    {x:w/2-65, y:210, r:12, label:labels[4], color:'#ff6b9d'},
+    {x:w/2+65, y:210, r:12, label:labels[5], color:'#ff6b9d'},
+    {x:w/2+145, y:210, r:12, label:labels[6], color:'#ff6b9d'},
+    {x:w/2-160, y:290, r:10, label:labels[7], color:'#ffbb33'},
+    {x:w/2-80, y:290, r:10, label:labels[8], color:'#ffbb33'},
+    {x:w/2+0, y:290, r:10, label:labels[9], color:'#ffbb33'},
+    {x:w/2+80, y:290, r:10, label:labels[10], color:'#ffbb33'},
+    {x:w/2+160, y:290, r:10, label:labels[11], color:'#ffbb33'}
+  ];
+  
+  const connections = [
+    [0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[3,7],[3,8],[4,9],[5,10],[6,11]
+  ];
+  
+  // connections — gradient lines + flow particles
+  connections.forEach(([from,to],idx)=>{
+    const f = sNodes[from], t = sNodes[to];
+    const grad = stctx.createLinearGradient(f.x,f.y,t.x,t.y);
+    grad.addColorStop(0,f.color+'55');
+    grad.addColorStop(1,t.color+'55');
+    stctx.beginPath();
+    stctx.moveTo(f.x,f.y);
+    stctx.lineTo(t.x,t.y);
+    stctx.strokeStyle = grad;
+    stctx.lineWidth = 1.5;
+    stctx.stroke();
+    
+    const t2 = (time/2000 + idx * 0.3) % 1;
+    const fx = f.x + (t.x-f.x)*t2;
+    const fy = f.y + (t.y-f.y)*t2;
+    stctx.beginPath();
+    stctx.arc(fx,fy,2.5,0,Math.PI*2);
+    stctx.fillStyle = t.color + '99';
+    stctx.fill();
+  });
+  
+  // nodes — multi-layer glow
+  sNodes.forEach((n,i)=>{
+    const pulse = Math.sin(time/800 + i) * 3;
+    
+    // outer glow
+    stctx.beginPath();
+    stctx.arc(n.x,n.y,n.r+6+(i===0?pulse:0),0,Math.PI*2);
+    stctx.fillStyle = n.color + '08';
+    stctx.fill();
+    
+    // gradient fill
+    stctx.beginPath();
+    stctx.arc(n.x,n.y,n.r+pulse,0,Math.PI*2);
+    const grd = stctx.createRadialGradient(n.x-3,n.y-3,0,n.x,n.y,n.r+4);
+    grd.addColorStop(0,n.color+'66');
+    grd.addColorStop(1,n.color+'22');
+    stctx.fillStyle = grd;
+    stctx.fill();
+    
+    // stroke
+    stctx.strokeStyle = n.color + '77';
+    stctx.lineWidth = 1.5;
+    stctx.stroke();
+    
+    // inner dot
+    stctx.beginPath();
+    stctx.arc(n.x,n.y,n.r-3,0,Math.PI*2);
+    stctx.fillStyle = n.color + '22';
+    stctx.fill();
+    
+    // label
+    stctx.fillStyle = '#ddd';
+    stctx.font = i===0 ? '12px Inter,sans-serif' : '10px Inter,sans-serif';
+    stctx.textAlign = 'center';
+    stctx.fillText(n.label, n.x, n.y + n.r + 14);
+  });
+  
+  requestAnimationFrame(drawSkillTree);
+}
+drawSkillTree(0);
+
+// ====== SCROLL REVEAL ======
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      // animate skill bars
+      entry.target.querySelectorAll('.skill-bar-fill').forEach(bar=>{
+        if(!bar.classList.contains('animated')){
+          setTimeout(()=>bar.classList.add('animated'), 200);
+        }
+      });
+    }
+  });
+}, {threshold:.1});
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ====== COUNTER ANIMATION ======
+const counterObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const el = entry.target;
+      const target = parseInt(el.dataset.count);
+      if(!target) return;
+      let current = 0;
+      const step = Math.ceil(target / 40);
+      const interval = setInterval(()=>{
+        current += step;
+        if(current >= target){ current = target; clearInterval(interval); }
+        el.textContent = current + (target >= 100 ? '+' : '+');
+      }, 30);
+      counterObserver.unobserve(el);
+    }
+  });
+}, {threshold:.5});
+
+document.querySelectorAll('.flip-card-front .num').forEach(el => counterObserver.observe(el));
+
+// ====== NAV SCROLL + ACTIVE SECTION ======
+window.addEventListener('scroll', ()=>{
+  const nav = document.getElementById('navbar');
+  if(window.scrollY > 50) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+});
+
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = ['about','experience','projects','education','skills','volunteer','contact'];
+const navObserver = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+entry.target.id));
+    }
+  });
+}, { threshold:.3 });
+sections.forEach(id => { const el = document.getElementById(id); if(el) navObserver.observe(el); });
+</script>
+
+</body>
+</html>
